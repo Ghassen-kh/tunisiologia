@@ -1,0 +1,19 @@
+# Fake API (json-server) used by the login pages. Demo data only: it is public
+# and has no authentication. Runtime changes to db.json are lost on restart.
+FROM node:22-alpine
+
+# Keep this version in step with json-server in package.json.
+RUN npm install -g json-server@1.0.0-beta.3
+
+WORKDIR /app
+# json-server crashes when NODE_ENV=production and ./public is missing.
+RUN mkdir public && chown -R node:node /app
+COPY --chown=node:node db.json ./
+
+USER node
+
+# Render sets PORT itself; 10000 is its default.
+ENV PORT=10000
+EXPOSE 10000
+
+CMD ["sh", "-c", "exec json-server db.json --host 0.0.0.0 --port $PORT"]

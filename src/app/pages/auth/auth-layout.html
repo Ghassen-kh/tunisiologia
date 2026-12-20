@@ -1,0 +1,39 @@
+<div class="auth">
+  <aside class="brand">
+    <div class="brand__pattern" aria-hidden="true"></div>
+    <div class="brand__glow brand__glow--a" aria-hidden="true"></div>
+    <div class="brand__glow brand__glow--b" aria-hidden="true"></div>
+
+    <div class="brand__logo">
+      <span class="logo-mark"><i class="pi pi-sun"></i></span>
+      <span class="logo-text">Tunisiologia</span>
+    </div>
+
+    <div class="brand__copy">
+      <h1>Discover Tunisia,<br />one story at a time.</h1>
+      <p>
+        Your gateway to the culture, history and people of Tunisia, from the blue doors of Sidi Bou
+        Said to the dunes of the Sahara.
+      </p>
+    </div>
+
+    <ul class="brand__stats">
+      <li><strong>24</strong><span>Governorates</span></li>
+      <li><strong>8</strong><span>UNESCO sites</span></li>
+      <li><strong>3000+</strong><span>Years of history</span></li>
+    </ul>
+  </aside>
+
+  <main class="panel">
+    <p-button
+      class="theme-toggle"
+      [icon]="theme.dark() ? 'pi pi-sun' : 'pi pi-moon'"
+      [rounded]="true"
+      [text]="true"
+      severity="secondary"
+      [ariaLabel]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      (onClick)="theme.toggle()"
+    />
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,159 @@
+<section class="card">
+  <div class="card__logo">
+    <span class="logo-mark"><i class="pi pi-sun"></i></span>
+  </div>
+  <header class="card__header">
+    <h2>Create your account</h2>
+    <p>Join Tunisiologia and start exploring in less than a minute.</p>
+  </header>
+
+  @if (error()) {
+    <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="card__alert">
+      {{ error() }}
+      @if (error()?.includes('already exists')) {
+        <a
+          class="link alert-link"
+          routerLink="/login"
+          [queryParams]="{ email: form.controls.email.value }"
+        >
+          Sign in instead
+        </a>
+      }
+    </p-message>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="name">Full name</label>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-user" />
+        <input
+          pInputText
+          id="name"
+          formControlName="name"
+          placeholder="Your full name"
+          autocomplete="name"
+          [invalid]="invalid('name')"
+          fluid
+        />
+      </p-iconfield>
+      @if (invalid('name')) {
+        <p-message severity="error" variant="simple" size="small">
+          {{
+            form.controls.name.hasError('required')
+              ? 'Full name is required.'
+              : 'Name must be between 2 and 60 characters.'
+          }}
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-envelope" />
+        <input
+          pInputText
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          [invalid]="invalid('email')"
+          fluid
+        />
+      </p-iconfield>
+      @if (invalid('email')) {
+        <p-message severity="error" variant="simple" size="small">
+          {{
+            form.controls.email.hasError('required')
+              ? 'Email is required.'
+              : 'Enter a valid email address.'
+          }}
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <p-password
+        inputId="password"
+        formControlName="password"
+        placeholder="At least 8 characters"
+        [toggleMask]="true"
+        [invalid]="invalid('password')"
+        promptLabel="Use 8+ characters with letters and numbers"
+        weakLabel="Weak"
+        mediumLabel="Good"
+        strongLabel="Strong"
+        autocomplete="new-password"
+        fluid
+      />
+      @if (invalid('password')) {
+        <p-message severity="error" variant="simple" size="small">
+          @if (form.controls.password.hasError('required')) {
+            Password is required.
+          } @else if (form.controls.password.hasError('minlength')) {
+            Password must be at least 8 characters.
+          } @else {
+            Use at least one letter and one number.
+          }
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <p-password
+        inputId="confirm"
+        formControlName="confirm"
+        placeholder="Repeat your password"
+        [feedback]="false"
+        [toggleMask]="true"
+        [invalid]="invalid('confirm')"
+        autocomplete="new-password"
+        fluid
+      />
+      @if (invalid('confirm')) {
+        <p-message severity="error" variant="simple" size="small">
+          {{
+            form.controls.confirm.hasError('required')
+              ? 'Please confirm your password.'
+              : 'Passwords do not match.'
+          }}
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <div class="check">
+        <p-checkbox
+          inputId="terms"
+          formControlName="terms"
+          [binary]="true"
+          [invalid]="invalid('terms')"
+        />
+        <label for="terms">I agree to the Terms of Service and Privacy Policy</label>
+      </div>
+      @if (invalid('terms')) {
+        <p-message severity="error" variant="simple" size="small">
+          You must accept the terms to continue.
+        </p-message>
+      }
+    </div>
+
+    <p-button
+      type="submit"
+      label="Create account"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      [loading]="loading()"
+      styleClass="submit"
+      fluid
+    />
+  </form>
+
+  <p class="card__footer">
+    Already have an account? <a class="link" routerLink="/login">Sign in</a>
+  </p>
+</section>

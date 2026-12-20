@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Ghassen Demo",
+      "email": "demo@tunisiologia.tn",
+      "password": "Demo@1234",
+      "role": "Administrator"
+    },
+    {
+      "id": "2",
+      "name": "Yasmine Ben Ali",
+      "email": "yasmine@tunisiologia.tn",
+      "password": "Yasmine@1234",
+      "role": "Editor"
+    }
+  ]
+}

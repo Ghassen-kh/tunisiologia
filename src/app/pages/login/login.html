@@ -1,0 +1,102 @@
+<section class="card">
+  <div class="card__logo">
+    <span class="logo-mark"><i class="pi pi-sun"></i></span>
+  </div>
+  <header class="card__header">
+    <h2>Welcome back</h2>
+    <p>Sign in to continue to your account</p>
+  </header>
+
+  @if (error()) {
+    <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="card__alert">
+      {{ error() }}
+    </p-message>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-envelope" />
+        <input
+          pInputText
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          [invalid]="invalid('email')"
+          fluid
+        />
+      </p-iconfield>
+      @if (invalid('email')) {
+        <p-message severity="error" variant="simple" size="small">
+          {{
+            form.controls.email.hasError('required')
+              ? 'Email is required.'
+              : 'Enter a valid email address.'
+          }}
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <div class="field__row">
+        <label for="password">Password</label>
+        <a class="link" routerLink="/forgot-password" [queryParams]="emailParam()">
+          Forgot password?
+        </a>
+      </div>
+      <p-password
+        inputId="password"
+        formControlName="password"
+        placeholder="Enter your password"
+        [feedback]="false"
+        [toggleMask]="true"
+        [invalid]="invalid('password')"
+        autocomplete="current-password"
+        fluid
+      />
+      @if (invalid('password')) {
+        <p-message severity="error" variant="simple" size="small">
+          {{
+            form.controls.password.hasError('required')
+              ? 'Password is required.'
+              : 'Password must be at least 6 characters.'
+          }}
+        </p-message>
+      }
+    </div>
+
+    <div class="check">
+      <p-checkbox inputId="remember" formControlName="remember" [binary]="true" />
+      <label for="remember">Keep me signed in</label>
+    </div>
+
+    <p-button
+      type="submit"
+      label="Sign in"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      [loading]="loading()"
+      styleClass="submit"
+      fluid
+    />
+  </form>
+
+  <p-divider align="center"><span class="divider-text">Demo accounts</span></p-divider>
+
+  <div class="demo">
+    @for (account of demoAccounts; track account.email) {
+      <button type="button" class="demo__item" (click)="fillDemo(account)">
+        <span class="demo__badge">{{ account.label }}</span>
+        <span class="demo__email">{{ account.email }}</span>
+        <i class="pi pi-bolt"></i>
+      </button>
+    }
+  </div>
+
+  <p class="card__footer">
+    Don't have an account? <a class="link" routerLink="/register">Create one</a>
+  </p>
+</section>

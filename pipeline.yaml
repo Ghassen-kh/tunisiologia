@@ -1,0 +1,152 @@
+trigger:
+  - main
+
+pool:
+  name: 'Default'
+
+variables:
+  nodeVersion: '22.x'
+  dockerImage: 'ghassenkhalouaoui/tunisiologia-shell-lib'
+  appUrl: 'https://tunisiologia-shell-lib-latest.onrender.com'
+
+steps:
+  # ==========================================
+  # Node.js
+  # ==========================================
+
+  - task: UseNode@1
+    inputs:
+      version: '$(nodeVersion)'
+    displayName: 'Use Node.js 22'
+
+  # ==========================================
+  # Check environment
+  # ==========================================
+
+  - powershell: |
+      node --version
+      npm --version
+      docker --version
+    displayName: 'Check build environment'
+
+  # ==========================================
+  # Install dependencies
+  # ==========================================
+
+  - powershell: |
+      npm ci
+    displayName: 'Install dependencies'
+
+  # ==========================================
+  # Angular production build
+  # ==========================================
+
+  - powershell: |
+      npx ng build --configuration production
+    displayName: 'Build Angular application'
+
+  # ==========================================
+  # Login to Docker Hub
+  # ==========================================
+  - powershell: |
+      $token = "$env:DOCKERHUB_TOKEN"
+      $username = "$env:DOCKERHUB_USERNAME"
+
+      if ([string]::IsNullOrWhiteSpace($token)) {
+          Write-Error "DOCKERHUB_TOKEN is empty or null"
+          exit 1
+      }
+
+      # Alternative login methods
+      # Method 1: Using stdin
+      # Keep Windows PowerShell from adding a byte-order mark to the piped token
+      [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
+      $token | docker login --username $username --password-stdin
+
+      # Method 2: Direct password (less secure, but sometimes works better)
+      # docker login --username $username --password $token
+
+      Write-Host "Docker username: [$username]"
+      Write-Host "Token exists: $([string]::IsNullOrWhiteSpace($token) -eq $false)"
+      Write-Host "Token length: $($token.Length)"
+
+    env:
+      DOCKERHUB_USERNAME: $(DOCKERHUB_USERNAME)
+      DOCKERHUB_TOKEN: $(DOCKERHUB_TOKEN)
+    displayName: 'Login to Docker Hub'
+
+  # ==========================================
+  # Build Docker image
+  # ==========================================
+
+  - powershell: |
+      docker build `
+        --platform linux/amd64 `
+        -t "$(dockerImage):$(Build.BuildId)" `
+        -t "$(dockerImage):latest" `
+        .
+    displayName: 'Build Docker image'
+
+  # ==========================================
+  # Push Docker images
+  # ==========================================
+
+  - powershell: |
+      docker push "$(dockerImage):$(Build.BuildId)"
+      docker push "$(dockerImage):latest"
+    displayName: 'Push Docker images'
+
+  # ==========================================
+  # Fake API (json-server): build, push, deploy
+  # Same Docker Hub repository, tagged api-<BuildId>
+  # ==========================================
+
+  - powershell: |
+      docker build `
+        --platform linux/amd64 `
+        -f Dockerfile.api `
+        -t "$(dockerImage):api-$(Build.BuildId)" `
+        -t "$(dockerImage):api-latest" `
+        .
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      docker push "$(dockerImage):api-$(Build.BuildId)"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      docker push "$(dockerImage):api-latest"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    displayName: 'Build and push API image'
+
+  - powershell: |
+      # An undefined pipeline variable arrives as its literal name, not as empty
+      if ("$env:API_HOOK" -notlike 'https://*') {
+          Write-Host "##vso[task.logissue type=warning]RENDER_API_DEPLOY_HOOK_URL is not set: API not deployed."
+          exit 0
+      }
+
+      $image = "docker.io/$(dockerImage):api-$(Build.BuildId)"
+      $response = Invoke-WebRequest -Uri "$env:API_HOOK&imgURL=$image" -Method Post -UseBasicParsing
+
+      Write-Host "API deployment triggered (HTTP $($response.StatusCode)): $image"
+    env:
+      API_HOOK: $(RENDER_API_DEPLOY_HOOK_URL)
+    displayName: 'Deploy API to Render'
+
+  # ==========================================
+  # Deploy to Render
+  # ==========================================
+
+  - powershell: |
+      $image = "docker.io/$(dockerImage):$(Build.BuildId)"
+
+      $url = "$(RENDER_DEPLOY_HOOK_URL)&imgURL=$image"
+
+      $response = Invoke-WebRequest `
+        -Uri $url `
+        -Method Post
+
+      Write-Host "Render deployment triggered."
+      Write-Host "HTTP status: $($response.StatusCode)"
+      Write-Host "Image: $image"
+      Write-Host "Live app: $(appUrl)"
+    displayName: 'Deploy to Render'
